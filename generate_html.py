@@ -6,7 +6,7 @@ INPUT_FILE = "ICLR_2026_filtered_robotics_rl_vlm_vla.csv"
 OUTPUT_FILE = "ICLR_2026_filtered_papers.html"
 
 FIELD_NAMES = [
-    "Title", "Authors", "Keywords", "Topic/Category", "Venue",
+    "Forum URL", "Title", "Authors", "Keywords", "Topic/Category", "Venue",
     "PDF URL", "Supplementary URL", "TL;DR", "Field 9", "Abstract",
     "Matched Topics"
 ]
@@ -16,8 +16,8 @@ def main():
     with open(INPUT_FILE, "r", encoding="utf-8") as f:
         reader = csv.reader(f, delimiter="\t")
         for row in reader:
-            # Pad row to 11 columns if needed
-            while len(row) < 11:
+            # Pad row to 12 columns if needed
+            while len(row) < 12:
                 row.append("")
             paper = {}
             for i, name in enumerate(FIELD_NAMES):
@@ -231,6 +231,11 @@ function makeLink(url, label) {{
   return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(label || url) + '</a>';
 }}
 
+function forumToPdfUrl(forumUrl) {{
+  if (!forumUrl) return "";
+  return forumUrl.replace("/forum?", "/pdf?");
+}}
+
 function renderPapers() {{
   const list = document.getElementById("paper-list");
   const lowerQ = searchQuery.toLowerCase();
@@ -263,11 +268,12 @@ function renderPapers() {{
         '<div class="topic-badges">' + makeBadges(p["Matched Topics"]) + '</div>' +
       '</div>' +
       '<div class="paper-details">' +
+        detail("Forum", makeLink(p["Forum URL"], "OpenReview Forum")) +
+        detail("PDF", makeLink(forumToPdfUrl(p["Forum URL"]), "Download PDF")) +
         detail("Authors", escapeHtml(p.Authors).replace(/;/g, ", ")) +
         detail("Keywords", escapeHtml(p.Keywords).replace(/;/g, ", ")) +
         detail("Category", escapeHtml(p["Topic/Category"])) +
         detail("Venue", escapeHtml(p.Venue)) +
-        detail("PDF", makeLink(p["PDF URL"], "Download PDF")) +
         (p["Supplementary URL"] ? detail("Supplementary", makeLink(p["Supplementary URL"], "Download")) : "") +
         detail("Matched Topics", makeBadges(p["Matched Topics"])) +
         (p["TL;DR"] ? detail("TL;DR", escapeHtml(p["TL;DR"])) : "") +

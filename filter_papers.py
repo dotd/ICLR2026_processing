@@ -59,12 +59,12 @@ VLA_PATTERNS = re.compile(
 
 
 def matches_category(row, category_text):
-    return row[3].strip().lower() == category_text.lower()
+    return row[4].strip().lower() == category_text.lower()
 
 
 def matches_pattern(row, pattern):
-    """Check pattern against title (0), keywords (2), category (3), tldr (7), abstract (9)."""
-    for idx in (0, 2, 3, 7, 9):
+    """Check pattern against title (1), keywords (3), category (4), tldr (8), abstract (10)."""
+    for idx in (1, 3, 4, 8, 10):
         if idx < len(row) and pattern.search(row[idx]):
             return True
     return False
